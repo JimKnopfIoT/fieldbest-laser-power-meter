@@ -1,8 +1,8 @@
 # FieldBest laser power meter
 
-Notes, tools and test data for the **FieldBest** laser power meter, a low-cost
+Notes, tools and test data for the **FieldBest I** laser power meter, a low-cost
 thermal power meter (18 mm aperture, up to about 50 W) that is sold under several
-shop names. There is very little to read about it beyond a short manual. This repo
+shop names. There is very little documentation for it. This repo
 collects what was found out by actually using it: the USB protocol, a logger, and
 a series of measurements that check how far its readings can be trusted, including
 with nanosecond-pulsed lasers.
@@ -48,7 +48,7 @@ needs its own supply. The head plugs into a BNC socket.
 
 | | |
 |---|---|
-| Supply | 9–12 V DC per the rear label (the manual says 9–15 V), 5.5/2.1 mm barrel, centre positive, 12 V adapter included |
+| Supply | 9–12 V DC per the rear label (the manual says 9–15 V), 5.5/2.1 mm barrel, centre positive, 9 V adapter included |
 | Head | BNC socket, 2-wire signal from the thermopile disc |
 | Supply current | 49 mA at 10 V (≈ 0.5 W), measured while it was logging over USB |
 | USB ID | `0483:5740` (STM32 Virtual COM Port) |
@@ -56,7 +56,7 @@ needs its own supply. The head plugs into a BNC socket.
 | Linux | `cdc_acm`, shows up as `/dev/ttyACM*` |
 | Baud rate | ignored on USB, any value works |
 
-The 12 V adapter that comes with the meter has a plug that does not fit EU
+The 9 V adapter that comes with the meter has a plug that does not fit EU
 sockets. For all measurements here the meter was therefore powered from a lab
 supply (EEZ BB3) set to **10 V with a 100 mA current limit**. It draws 49 mA, so
 the supply stays in constant-voltage mode with plenty of headroom.
@@ -119,8 +119,8 @@ host  -> meter   ?pw%                (4 ASCII bytes, no line ending)
 meter -> host    0.340\x00\n         (reading in watts, NUL + LF terminated)
 ```
 
-Wait about 0.25 s for the reply. Polling every 0.5 s works reliably. Zeroing,
-range and wavelength are set with the buttons on the meter.
+Wait about 0.25 s for the reply. Polling every 0.5 s works reliably. Zeroing and
+the other settings are made with the buttons on the meter.
 
 ## Tools
 
@@ -156,7 +156,7 @@ Tools are LLM assisted developed.
 | Laser | Label | Reading |
 |---|---|---|
 | Grid-pattern laser module | 50 mW | 0.053 W |
-| 505 nm dot module | 30 mW (35 mW diode) | ~0.03 to 0.045 W (hand-held) |
+| 505 nm dot module | 30 mW (35 mW diode) | ~0.045 W (hand-held) |
 
 ### 455 nm diode laser, 20 W (PWM), 5 mm circle, 100 mm/s
 
@@ -183,6 +183,57 @@ step the reading varies by less than 1 %, even at 10.6 W.
 ![FieldBest reading vs. power setting for a 455 nm diode laser and a 1064 nm ns-pulsed fiber laser](media/linearity.png)
 
 ![Raw log of the fiber laser steps](media/ir_log.png)
+
+## Case study: ComMarker Omni 1 UV source, before and after repair
+
+This meter was put together to settle one question: a ComMarker Omni 1 UV marker
+(355 nm, 10 W nominal — a diode-pumped solid-state source on a BJJCZ LMCV4 galvo
+board) had lost almost all of its output. The source was driven head-less (see
+[`examples/galvo_power_steps.py`](examples/galvo_power_steps.py)) with a 5 mm
+filled disk, fully defocused onto the 18 mm aperture at 100 mm/s, while the
+FieldBest logged at about 2 Hz. Each figure below is the mean of the last ~20 s
+of a step.
+
+**The fault.** At the usual working point (40 kHz, Q-pulse 10 ns) the source gave
+**0.14 W** instead of several watts, and — opposite to a healthy source — the
+power *fell* as the pulse repetition rate rose:
+
+| rate [kHz] | 20 | 25 | 30 | 35 | 40 | 50 | 60 |
+|---|---|---|---|---|---|---|---|
+| before, 10 ns [W] | 0.38 | 0.40 | 0.33 | 0.21 | 0.14 | 0.05 | 0.02 |
+
+The source was returned and repaired under warranty. Credit where it is due:
+ComMarker were cooperative throughout — the repair and the shipping both ways
+were free of charge, and the email communication was prompt and genuinely
+pleasant.
+
+**After the repair** the same sweep peaks and rolls off the way a Q-switched DPSS
+source should, roughly ×12–×45 higher:
+
+| rate [kHz] | 20 | 25 | 30 | 35 | 40 | 50 | 60 |
+|---|---|---|---|---|---|---|---|
+| after, 10 ns [W] | 4.74 | 7.43 | 8.10 | 7.38 | 6.16 | 4.17 | 2.50 |
+
+![ComMarker Omni 1 UV power vs. pulse rate, before and after repair](media/omni_before_after.png)
+
+**The true maximum is two-dimensional.** Power depends on both the pulse rate and
+the Q-pulse width, and the two interact — a shorter Q-pulse lets a higher rate
+win. The optimum moves from ~29–30 kHz at 10 ns (8.1 W), to ~34 kHz at 5 ns
+(9.4 W), to a broad plateau near 40 kHz at 1 ns (the shortest LightBurn allows),
+where it reaches **~10.8 W**: the repaired source is back to its full rating.
+
+![After repair, the optimum shifts to a higher rate at shorter Q-pulse](media/omni_recovery.png)
+
+Total power is flat across the field: a stationary point at the centre and at a
++170/+170 mm corner read 10.90 W vs. 10.89 W (< 0.2 %). A thermopile integrates
+total power, so what degrades off-axis is the spot geometry, not the power.
+
+**Thermal load.** An IR camera on the absorber shows what ~10.8 W defocused looks
+like: the 54 mm block soaks to ~48 °C over a long session, and the beam spot
+itself reaches ~78–80 °C while firing — which is why a focused spot would burn
+the coating.
+
+![IR views of the absorber: the soaked block, and the beam spot at field centre and corner](media/omni_ir.png)
 
 ## License
 

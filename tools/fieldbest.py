@@ -1,4 +1,4 @@
-"""Minimal driver for the FieldBest II laser power meter over USB.
+"""Minimal driver for the FieldBest I laser power meter over USB.
 
 The meter enumerates as an STM32 virtual COM port (VID:PID 0483:5740); no
 vendor driver is needed on Windows 10/11 or Linux (/dev/ttyACM*).
