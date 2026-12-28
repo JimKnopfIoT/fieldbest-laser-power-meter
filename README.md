@@ -192,7 +192,8 @@ board) had lost almost all of its output. The source was driven head-less (see
 [`examples/galvo_power_steps.py`](examples/galvo_power_steps.py)) with a 5 mm
 filled disk, fully defocused onto the 18 mm aperture at 100 mm/s, while the
 FieldBest logged at about 2 Hz. Each figure below is the mean of the last ~20 s
-of a step.
+of a step; the full per-step dataset is in
+[`data/omni_uv_power.csv`](data/omni_uv_power.csv).
 
 **The fault.** At the usual working point (40 kHz, Q-pulse 10 ns) the source gave
 **0.14 W** instead of several watts, and — opposite to a healthy source — the
@@ -238,7 +239,8 @@ the coating.
 ## License
 
 The code is MIT licensed (see [`LICENSE`](LICENSE)). The charts and photos in
-`media/` are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+`media/` and the measurement data in `data/` are
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 > **Not affiliated with, endorsed by, or connected to any manufacturer or seller.**
 > "FieldBest" and any other product names are trademarks of their respective owners
