@@ -236,6 +236,8 @@ the coating.
 
 ![IR views of the absorber: the soaked block, and the beam spot at field centre and corner](media/omni_ir.png)
 
+*Thermal images: InfiRay P2 Pro on a Jolla J2 (JP2601) running [harbour-ircam](https://github.com/JimKnopfIoT/harbour-ircam).*
+
 ## License
 
 The code is MIT licensed (see [`LICENSE`](LICENSE)). The charts and photos in
